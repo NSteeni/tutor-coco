@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coco hilft dir: Datei von der Storage Box herunterladen</title>
+  <meta name="description" content="Mit Coco, dem Zwergpudel, Dateien aus einer Hetzner Storage Box herunterladen: im Browser üben oder einen rsync-Befehl für den Mac vorbereiten.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐩</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🐩</span>
+      <div>
+        <h1>Datei herunterladen – mit Coco</h1>
+        <p>Übungs-Tutorial für die Hetzner Storage Box</p>
+      </div>
+    </div>
+    <button type="button" id="restart" class="ghost-btn">↺ Von vorne</button>
+  </header>
+
+  <nav aria-label="Fortschritt"><ol class="stepper" id="stepper"></ol></nav>
+
+  <main class="layout">
+    <section class="stage" id="stage">
+
+      <!-- 1: Willkommen -->
+      <div class="panel" data-panel="welcome">
+        <div class="card welcome-card">
+          <h2>Hallo! 👋</h2>
+          <p>Hier übst du in aller Ruhe, wie du eine Datei von deiner <strong>Storage Box</strong> (deinem Online-Speicher) auf deinen Computer holst.</p>
+          <p><strong>Coco</strong>, der kleine Zwergpudel, zeigt dir jeden Schritt. Wenn du nicht weiterweißt: <strong>Klick einfach auf Coco!</strong></p>
+          <p class="muted">Du kannst im Browser üben oder dir einen rsync-Befehl für deinen Mac vorbereiten. Auf dieser Webseite wird nichts ausgeführt. Erst ein Befehl im echten Terminal verändert Dateien.</p>
+          <button type="button" class="big-btn" id="start-btn">Los geht’s!</button>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="choice">
+        <div class="card" id="choice-card">
+          <h2>Wie möchtest du herunterladen?</h2>
+          <p>Wähle deinen Weg. Coco begleitet dich bei beiden.</p>
+          <div class="route-choice">
+            <button type="button" class="route-btn" id="choose-browser"><span aria-hidden="true">🌐</span><strong>Im Browser</strong><small>Eine Datei auswählen und den Download üben. Für jeden Computer.</small></button>
+            <button type="button" class="route-btn" id="choose-mac"><span aria-hidden="true">⌘</span><strong>Auf dem Mac mit rsync</strong><small>Terminal kennenlernen, Zielordner wählen und alle Daten kopieren.</small></button>
+          </div>
+          <p class="muted">Du kannst mit „Von vorne“ jederzeit den anderen Weg wählen.</p>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-terminal">
+        <div class="card mac-card" id="mac-terminal-card">
+          <span class="mode-label">Mac · Terminal kennenlernen</span>
+          <h2>Öffne das Terminal</h2>
+          <p>Das Terminal ist eine App, in der du Befehle eintippst. Drücke auf deinem Mac <kbd>⌘</kbd> + <kbd>Leertaste</kbd>. Tippe <strong>Terminal</strong> in Spotlight und drücke <kbd>Enter</kbd>.</p>
+          <form id="spotlight-form" class="spotlight" autocomplete="off">
+            <label for="spotlight-input">Spotlight-Suche · Übung</label>
+            <div><span aria-hidden="true">🔎</span><input id="spotlight-input" placeholder="Terminal" spellcheck="false"><button type="submit" class="ghost-btn">Öffnen</button></div>
+          </form>
+          <div id="terminal-opened" hidden>
+            <div class="terminal-window"><div class="terminal-title">Terminal · Vorschau</div><pre>mac ~ % <span class="terminal-cursor">▍</span></pre></div>
+            <p>Dieses Fenster ist nur eine Vorschau. Öffne die echte Terminal-App über Spotlight auf deinem Mac.</p>
+            <button type="button" class="big-btn" id="mac-terminal-next">Weiter: rsync prüfen</button>
+          </div>
+          <p id="spotlight-error" class="form-error" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-check">
+        <div class="card mac-card" id="mac-check-card">
+          <span class="mode-label">Mac · Werkzeug prüfen</span>
+          <h2>Ist rsync installiert?</h2>
+          <p>rsync ist das Kopier-Werkzeug. Kopiere diese Zeile in dein <strong>echtes Terminal</strong> mit <kbd>⌘</kbd> + <kbd>V</kbd> und drücke <kbd>Enter</kbd>:</p>
+          <div class="copy-line"><code id="rsync-check-command">rsync --version</code><button type="button" class="ghost-btn" data-copy="rsync-check-command">Kopieren</button></div>
+          <p>Erscheint eine Versionsnummer (z. B. „rsync version 2.6.9“ oder „openrsync“), ist es vorhanden. Die Version kann auf deinem Mac anders aussehen.</p>
+          <details><summary>Hier im Übungsterminal ausprobieren</summary>
+            <form id="rsync-check-form" class="terminal-window" autocomplete="off">
+              <div class="terminal-title">Terminal · Simulation, keine Systemprüfung</div>
+              <label for="rsync-check-input">mac ~ %</label><input id="rsync-check-input" spellcheck="false" placeholder="rsync --version">
+              <pre id="rsync-check-output"></pre><button type="submit" class="ghost-btn">Enter</button>
+            </form>
+          </details>
+          <div class="mac-actions"><button type="button" class="big-btn" id="mac-check-next">rsync vorhanden / weiter üben</button><button type="button" class="ghost-btn" id="rsync-missing">rsync fehlt auf meinem Mac</button></div>
+          <div id="rsync-install-help" hidden>
+            <p class="muted">Wenn das echte Terminal „command not found“ zeigt: Ist Homebrew bereits eingerichtet, nutze <code>brew install rsync</code> und prüfe danach erneut mit <code>rsync --version</code>. Falls Homebrew fehlt, lass dir bei der Installation helfen; hier musst du nichts installieren, um weiter zu üben. <a href="https://brew.sh/" target="_blank" rel="noopener">Offizielle Homebrew-Anleitung</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-folder">
+        <div class="card mac-card" id="mac-folder-card">
+          <span class="mode-label">Mac · Download-Ziel</span>
+          <h2>Wo sollen die Daten hin?</h2>
+          <p>Öffne den Finder und markiere den Ordner, in dem du die Daten speichern möchtest. Drücke <kbd>⌥</kbd> + <kbd>⌘</kbd> + <kbd>C</kbd> („Als Pfadname kopieren“).</p>
+          <p>Füge den kopierten Pfad unten mit <kbd>⌘</kbd> + <kbd>V</kbd> ein. Coco übernimmt ihn anschließend in deinen rsync-Befehl.</p>
+          <form id="mac-folder-form" class="tutorial-form" autocomplete="off">
+            <label for="mac-target-path">Download-Pfad aus dem Finder</label>
+            <input id="mac-target-path" placeholder="/Users/coco/Downloads/Storage-Box" spellcheck="false" autocapitalize="off" required>
+            <p id="mac-folder-error" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="big-btn">Pfad übernehmen und weiter</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-address">
+        <div class="card mac-card" id="mac-address-card">
+          <span class="mode-label">Mac · Verbindung</span>
+          <h2>Wie lautet deine Storage-Box-Adresse?</h2>
+          <p>Gib die Adresse ein, die du erhalten hast. Der Benutzername wird daraus abgeleitet. <strong>Kein Passwort auf dieser Webseite eingeben.</strong></p>
+          <form id="mac-address-form" class="tutorial-form" autocomplete="off">
+            <label for="mac-address-input">Storage-Box-URL</label>
+            <input id="mac-address-input" placeholder="https://u123456.your-storagebox.de" spellcheck="false" autocapitalize="off" required>
+            <label class="inline-check"><input type="checkbox" id="mac-ssh-ready" required><span>Ich habe SSH-Unterstützung und äußere Erreichbarkeit in Hetzner geprüft oder möchte nur üben.</span></label>
+            <p>rsync verwendet bei Hetzner <strong>SSH-Port 23</strong>, nicht Port 22. Bitte die Person, die deine Storage Box eingerichtet hat, bei Bedarf die <a href="https://docs.hetzner.com/de/storage/storage-box/access/access-ssh-rsync-borg/" target="_blank" rel="noopener">Einstellungen</a> zu prüfen.</p>
+            <p class="form-error" id="mac-address-error" role="alert" hidden></p>
+            <div class="mac-actions"><button type="submit" class="big-btn">Befehl erstellen</button><button type="button" class="ghost-btn" id="mac-example-address">Mit Beispieladresse üben</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-command">
+        <div class="card mac-card" id="mac-command-card">
+          <span class="mode-label">Mac · Kopierbarer Befehl</span>
+          <h2>Dein rsync-Befehl</h2>
+          <p>Diese Zeile legt den Zielordner an und kopiert <strong>den gesamten Inhalt</strong> deines Storage-Box-Accounts hinein, auch Unterordner. Bei einem Sub-Account nur die dort zugänglichen Daten.</p>
+          <p id="mac-command-demo" class="muted" hidden>Beispieladresse: Dieser Befehl ist zum Lernen, nicht mit deiner echten Storage Box verbunden.</p>
+          <label for="mac-command-output">Befehl ohne Passwort</label>
+          <textarea id="mac-command-output" rows="5" readonly spellcheck="false"></textarea>
+          <div class="mac-actions"><button type="button" class="big-btn" data-copy="mac-command-output">Befehl kopieren</button><button type="button" class="ghost-btn" id="mac-command-next">Weiter: Passwort im Terminal</button></div>
+          <p>Im echten Terminal: <kbd>⌘</kbd> + <kbd>V</kbd>, anschließend <kbd>Enter</kbd>. Die Webseite führt den Befehl nicht aus.</p>
+          <p class="muted"><strong>Achtung:</strong> Plane genug freien Speicher und Zeit ein. Gleichnamige Dateien im Ziel können ersetzt werden. Lokale Dateien werden nicht mit <code>--delete</code> gelöscht; diese Option ist absichtlich nicht enthalten.</p>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-password">
+        <div class="card mac-card" id="mac-password-card">
+          <span class="mode-label">Mac · Passwort-Eingabe üben</span>
+          <h2>Das Passwort bleibt unsichtbar</h2>
+          <p>Beim ersten Verbindungsaufbau fragt SSH eventuell nach einem Server-Fingerabdruck. Vergleiche ihn mit einer vertrauenswürdigen Angabe von Hetzner, bevor du im echten Terminal <code>yes</code> eingibst. Bei einer Warnung über einen geänderten Schlüssel: abbrechen und prüfen lassen.</p>
+          <button type="button" class="ghost-btn" id="mac-fingerprint-next">Verstanden – Passwort-Eingabe üben</button>
+          <form id="mac-password-form" class="terminal-window" autocomplete="off" hidden>
+            <div class="terminal-title">Terminal · Nur Übung, niemals echtes Passwort</div>
+            <p id="mac-password-prompt"></p>
+            <label for="mac-password-input">Tippe hier nur das Übungspasswort <strong>wuff</strong>. Auch keine Sternchen erscheinen.</label>
+            <input id="mac-password-input" type="password" class="invisible-password" placeholder="" autocomplete="off" aria-describedby="mac-password-note">
+            <p id="mac-password-note">Beim Tippen bleibt alles unsichtbar. Das ist normal. Drücke danach Enter.</p>
+            <button type="submit" class="ghost-btn">Enter · Übung abschließen</button>
+          </form>
+          <p class="form-error" id="mac-password-error" role="alert" hidden></p>
+          <p>Dein <strong>echtes Passwort</strong> gibst du später ausschließlich im echten Terminal ein, wenn es danach fragt – nie in den kopierten Befehl. Wenn SSH-Schlüssel eingerichtet sind, kann die Passwortfrage entfallen.</p>
+        </div>
+      </div>
+
+      <div class="panel" data-panel="mac-done">
+        <div class="card done-card" id="mac-cheatsheet">
+          <h2>Bereit für deinen Mac! 🐾</h2>
+          <p>Die Übung ist geschafft. Auf dieser Webseite wurde nichts heruntergeladen. Deinen Befehl kannst du jetzt im echten Terminal verwenden.</p>
+          <ol class="cheat"><li>Terminal über <kbd>⌘</kbd> + <kbd>Leertaste</kbd> öffnen.</li><li>Mit <code>rsync --version</code> prüfen, ob rsync verfügbar ist.</li><li>Den Befehl einfügen, Fingerabdruck prüfen und das Passwort unsichtbar eintippen.</li><li>Warten, bis wieder die Eingabezeile erscheint. Bei Fehlern ist der Download nicht bestätigt – Meldung prüfen lassen.</li><li>Die heruntergeladenen Daten im Finder im bestätigten Zielordner öffnen.</li></ol>
+          <p>Ziel: <code id="mac-final-path"></code></p>
+          <textarea id="mac-final-command" rows="5" readonly aria-label="rsync-Befehl zum erneuten Kopieren"></textarea>
+          <div class="done-actions"><button type="button" class="big-btn" data-copy="mac-final-command">Befehl kopieren</button><button type="button" class="ghost-btn" id="mac-print">🖨️ Spickzettel drucken</button></div>
+        </div>
+      </div>
+
+      <!-- 2: Vorbereiten -->
+      <div class="panel" data-panel="checklist">
+        <div class="card" id="checklist-card">
+          <h2>Das brauchst du</h2>
+          <p>Diese drei Dinge hast du von der Person bekommen, die deine Storage Box eingerichtet hat – oft per E-Mail oder auf einem Zettel. <strong>Hake ab, was du hast:</strong></p>
+          <ul class="checklist">
+            <li><label><input type="checkbox" data-check="address"><span class="check-ico" aria-hidden="true">🏠</span><span><strong>Die Adresse</strong><small>sieht so aus: <code data-fill="host"></code></small></span></label></li>
+            <li><label><input type="checkbox" data-check="user"><span class="check-ico" aria-hidden="true">🙋</span><span><strong>Den Benutzernamen</strong><small>sieht so aus: <code data-fill="box"></code></small></span></label></li>
+            <li><label><input type="checkbox" data-check="password"><span class="check-ico" aria-hidden="true">🔑</span><span><strong>Das Passwort</strong><small>eine geheime Zeichenfolge</small></span></label></li>
+          </ul>
+          <div class="checklist-actions">
+            <button type="button" class="big-btn" id="checklist-next" disabled>Zur Adresszeile</button>
+            <button type="button" class="ghost-btn" id="checklist-skip">Ohne Zugangsdaten üben</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3–6: Simulierter Browser -->
+      <div class="panel" data-panel="browser">
+        <div class="browser" id="browser">
+          <div class="browser-tabs">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="tab"><span class="tab-ico" aria-hidden="true">🌐</span><span id="tab-title">Neuer Tab</span></div>
+          </div>
+          <div class="browser-toolbar">
+            <span class="nav-btns" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span>
+            <form id="address-form" class="address" autocomplete="off">
+              <span class="lock" aria-hidden="true">🔒</span>
+              <input id="address-input" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="Adresse hier eintippen" aria-label="Adresszeile des Browsers">
+            </form>
+            <button type="button" id="downloads-btn" class="dl-btn" aria-label="Downloads anzeigen" hidden>
+              <svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-bg" cx="20" cy="20" r="17"/><circle class="ring-fg" id="ring-fg" cx="20" cy="20" r="17"/></svg>
+              <span class="dl-arrow" aria-hidden="true">⬇</span>
+            </button>
+            <div class="downloads-panel" id="downloads-panel" hidden>
+              <div class="dp-title">Letzte Downloads</div>
+              <div class="dp-item">
+                <span class="dp-ico" aria-hidden="true">🗜️</span>
+                <div class="dp-info">
+                  <button type="button" class="dp-name" id="dp-name" data-fill="file"></button>
+                  <div class="dp-status" id="dp-status">Wird heruntergeladen…</div>
+                  <div class="dp-bar"><span id="dp-bar"></span></div>
+                </div>
+                <button type="button" class="dp-folder" id="dp-folder" disabled>📂 Im Ordner anzeigen</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="browser-page">
+            <div class="page" data-page="newtab">
+              <div class="newtab">
+                <div class="newtab-logo" aria-hidden="true">🔎</div>
+                <p>Ein leerer Tab. Oben in der Adresszeile kannst du eine Adresse eintippen.</p>
+              </div>
+            </div>
+
+            <div class="page" data-page="loading">
+              <div class="loading"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Verbinde…</span></div>
+            </div>
+
+            <div class="page page-login" data-page="login">
+              <form class="auth-dialog" id="auth-form" autocomplete="off" aria-labelledby="auth-title">
+                <h3 id="auth-title">Anmelden</h3>
+                <p class="auth-host">https://<span data-fill="host"></span></p>
+                <p class="auth-sub">Nur Übung: Verwende das Übungspasswort <code>wuff</code>, niemals dein echtes Passwort.</p>
+                <label>Nutzername<input id="auth-user" type="text" autocapitalize="off" spellcheck="false"></label>
+                <label>Passwort<input id="auth-pass" type="password" placeholder="Übung: z. B. wuff"></label>
+                <div class="auth-actions">
+                  <button type="button" class="btn-secondary" id="auth-cancel">Abbrechen</button>
+                  <button type="submit" class="btn-primary">Anmelden</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="page page-index" data-page="index">
+              <h2 class="index-title">Index of /</h2>
+              <table class="listing" id="listing">
+                <thead><tr><th>Name</th><th>Geändert</th><th>Größe</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7: Geschafft -->
+      <div class="panel" data-panel="done">
+        <div class="card done-card" id="cheatsheet">
+          <h2>Geschafft! 🎉</h2>
+          <p>Die Übung ist geschafft! Es wurde keine echte Datei gespeichert. So funktioniert der Download, wenn deine Storage Box für den Browser-Zugriff eingerichtet ist:</p>
+          <ol class="cheat">
+            <li>Öffne deinen Internet-Browser (z. B. Chrome, Firefox, Edge oder Safari).</li>
+            <li>Tippe oben die Adresse <strong>deiner</strong> Storage Box ein, z. B. <code>https://<span data-fill="host"></span></code>, und drücke <kbd>Enter</kbd>.</li>
+            <li>Gib dort deinen Benutzernamen und dein echtes Passwort ein. Klicke auf <strong>Anmelden</strong>.</li>
+            <li>Klicke auf den Dateinamen. Öffnet sich die Datei nur zur Vorschau, nutze im Browser <strong>Speichern unter</strong>.</li>
+            <li>Schau in den Ordner <strong>Downloads</strong> oder an den Ort, den du beim Speichern gewählt hast.</li>
+          </ol>
+          <p>Falls die Seite nicht aufgeht: Bitte die Person, die deine Storage Box eingerichtet hat, den <a href="https://docs.hetzner.com/de/storage/storage-box/access/access-overview/">HTTPS-Zugriff und die äußere Erreichbarkeit</a> zu prüfen.</p>
+          <div class="done-actions">
+            <button type="button" class="big-btn" id="print-btn">🖨️ Spickzettel drucken</button>
+            <a class="ghost-btn" id="real-link" href="#" target="_blank" rel="noopener" hidden>Jetzt echt ausprobieren ↗</a>
+            <button type="button" class="ghost-btn" id="again-btn">Nochmal üben</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="dog-lane" aria-hidden="true"></aside>
+  </main>
+
+  <footer class="footnote">
+    Auf dieser Webseite wird nichts ausgeführt. Ein kopierter rsync-Befehl im echten Terminal verbindet sich mit deiner Storage Box und schreibt Dateien auf deinen Mac. Eingaben bleiben nur bis zum Neuladen im Browser.
+  </footer>
+
+  <p id="copy-status" class="copy-status" role="status" hidden></p>
+  <!-- Coco -->
+  <button type="button" id="buddy" class="buddy" aria-label="Coco, der Zwergpudel. Klicken für Hilfe." aria-controls="bubble">
+    <span class="buddy-dog"></span>
+    <span class="buddy-caption" aria-hidden="true">Coco · Hilfe</span>
+  </button>
+  <button type="button" id="treat-bucket" class="treat-bucket" aria-label="Leckerlis: Coco füttern" aria-describedby="treat-help">
+    <svg viewBox="0 0 48 46" width="46" height="44" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="treat-cookie" d="M-9-3C-13-11-21-5-16 0C-21 5-13 11-9 3H9C13 11 21 5 16 0C21-5 13-11 9-3Z" fill="#f1c482" stroke="#98613f" stroke-width="2" stroke-linejoin="round"/>
+      </defs>
+      <ellipse cx="24" cy="17" rx="17" ry="6.5" fill="#d7e6ed" stroke="#587388" stroke-width="1.6"/>
+      <use href="#treat-cookie" transform="translate(18 13) rotate(31) scale(.57)"/>
+      <use href="#treat-cookie" transform="translate(29 13) rotate(-36) scale(.58)"/>
+      <path d="M7 17Q24 24 41 17L37 37Q24 46 11 37Z" fill="#a1bdce" stroke="#587388" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M9 22Q8 39 24 40Q40 39 39 22" fill="none" stroke="#587388" stroke-width="1.6"/>
+      <path d="M20 31Q24 25 28 31Q29 35 24 34Q19 35 20 31Z" fill="#fffaf4"/>
+      <g fill="#fffaf4"><circle cx="19" cy="28" r="1.4"/><circle cx="24" cy="25.5" r="1.4"/><circle cx="29" cy="28" r="1.4"/></g>
+    </svg>
+    <span aria-hidden="true"><strong>Leckerlis</strong><small>Zu Coco ziehen</small></span>
+  </button>
+  <span class="sr-only" id="treat-help">Ziehe einen Keks auf Coco oder aktiviere den Eimer, um ihn zu füttern.</span>
+  <span class="sr-only" id="treat-status" role="status"></span>
+  <span id="treat-drag" class="treat-drag" aria-hidden="true" hidden>
+    <svg viewBox="-20 -10 40 20" width="48" height="24" focusable="false"><use href="#treat-cookie"/></svg>
+  </span>
+  <div id="bubble" class="bubble" role="region" aria-label="Coco sagt" hidden>
+    <button type="button" class="bubble-close" aria-label="Sprechblase schließen">×</button>
+    <div class="bubble-title"></div>
+    <div class="bubble-text" aria-hidden="true"><div class="ghost"></div><div class="live"></div></div>
+    <div class="bubble-options" hidden></div>
+    <span class="bubble-tail" aria-hidden="true"></span>
+  </div>
+  <div class="sr-only" id="announcer" aria-live="polite"></div>
+
+  <script src="js/poodle.js"></script>
+  <script src="js/companion.js"></script>
+  <script src="js/rsync-command.js"></script>
+  <script src="js/mac-tutorial.js"></script>
+  <script src="js/tutorial.js"></script>
+</body>
+</html>
